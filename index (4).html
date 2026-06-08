@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doodle Coin — $DOODLE</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --yellow: #FFE144;
+    --orange: #FF7A2F;
+    --pink: #FF4DA6;
+    --blue: #3DAAFF;
+    --green: #3FD68B;
+    --purple: #9B5FFF;
+    --dark: #1A1025;
+    --dark2: #241535;
+    --dark3: #2E1C44;
+    --text: #F5EFFF;
+    --muted: rgba(245,239,255,0.55);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 20px; height: 20px;
+    background: var(--yellow);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    mix-blend-mode: exclusion;
+  }
+  .cursor.big { width: 44px; height: 44px; }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 18px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(20px);
+    background: rgba(26,16,37,0.7);
+    border-bottom: 1px solid rgba(255,225,68,0.15);
+  }
+  .nav-logo { font-family: 'Fredoka One', cursive; font-size: 26px; color: var(--yellow); letter-spacing: 1px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: 0.5px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--yellow); }
+  .nav-cta {
+    background: var(--yellow);
+    color: var(--dark);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 100px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .nav-cta:hover { transform: scale(1.05); box-shadow: 0 0 24px rgba(255,225,68,0.5); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 24px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ANIMATED BG BLOBS */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.25;
+    animation: drift 8s ease-in-out infinite;
+  }
+  .blob-1 { width: 500px; height: 500px; background: var(--purple); top: -100px; left: -150px; animation-delay: 0s; }
+  .blob-2 { width: 400px; height: 400px; background: var(--pink); top: 50%; right: -100px; animation-delay: 2.5s; }
+  .blob-3 { width: 350px; height: 350px; background: var(--blue); bottom: -80px; left: 30%; animation-delay: 5s; }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(30px, -20px) scale(1.08); }
+  }
+
+  /* COIN MASCOT */
+  .coin-wrap {
+    width: 200px; height: 200px;
+    position: relative;
+    margin-bottom: 32px;
+    animation: float 3.5s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-18px) rotate(3deg); }
+  }
+  .coin-svg { width: 100%; height: 100%; }
+
+  .hero-tag {
+    background: rgba(255,225,68,0.15);
+    border: 1px solid rgba(255,225,68,0.4);
+    color: var(--yellow);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    display: inline-block;
+  }
+
+  .hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(64px, 12vw, 130px);
+    line-height: 0.9;
+    color: var(--yellow);
+    text-shadow: 4px 4px 0 rgba(255,122,47,0.6), 8px 8px 0 rgba(155,95,255,0.3);
+    margin-bottom: 12px;
+    position: relative; z-index: 2;
+  }
+  .hero h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(22px, 4vw, 42px);
+    color: var(--text);
+    opacity: 0.85;
+    margin-bottom: 24px;
+    position: relative; z-index: 2;
+  }
+  .hero p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 540px;
+    line-height: 1.7;
+    margin: 0 auto 40px;
+    position: relative; z-index: 2;
+  }
+
+  .hero-buttons {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    position: relative; z-index: 2;
+  }
+  .btn-primary {
+    background: var(--yellow);
+    color: var(--dark);
+    padding: 16px 36px;
+    border-radius: 100px;
+    font-weight: 900;
+    font-size: 17px;
+    text-decoration: none;
+    cursor: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 40px rgba(255,225,68,0.45); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    padding: 15px 36px;
+    border-radius: 100px;
+    font-weight: 800;
+    font-size: 17px;
+    text-decoration: none;
+    cursor: none;
+    border: 2px solid rgba(255,255,255,0.25);
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--yellow); color: var(--yellow); transform: translateY(-3px); }
+
+  /* TICKER MARQUEE */
+  .ticker {
+    background: var(--yellow);
+    color: var(--dark);
+    padding: 14px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative; z-index: 5;
+    border-top: 3px solid var(--orange);
+    border-bottom: 3px solid var(--orange);
+  }
+  .ticker-inner {
+    display: inline-flex; gap: 0;
+    animation: ticker 20s linear infinite;
+  }
+  .ticker-item {
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    padding: 0 40px;
+    display: inline-flex; align-items: center; gap: 12px;
+  }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* STATS */
+  .stats {
+    padding: 80px 40px;
+    background: var(--dark2);
+    position: relative; z-index: 2;
+  }
+  .stats-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+  }
+  .stat-card {
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 32px 28px;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 20px 20px 0 0;
+  }
+  .stat-card.y::before { background: var(--yellow); }
+  .stat-card.p::before { background: var(--purple); }
+  .stat-card.g::before { background: var(--green); }
+  .stat-card.b::before { background: var(--blue); }
+  .stat-card:hover { transform: translateY(-6px); border-color: rgba(255,225,68,0.25); }
+  .stat-label { font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .stat-value { font-family: 'Fredoka One', cursive; font-size: 44px; color: var(--yellow); line-height: 1; margin-bottom: 6px; }
+  .stat-card.p .stat-value { color: var(--purple); }
+  .stat-card.g .stat-value { color: var(--green); }
+  .stat-card.b .stat-value { color: var(--blue); }
+  .stat-sub { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  /* SECTIONS COMMON */
+  section { position: relative; z-index: 2; }
+  .section-wrap { max-width: 1100px; margin: 0 auto; padding: 90px 40px; }
+  .section-tag {
+    font-size: 11px; font-weight: 900; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--yellow);
+    margin-bottom: 16px; display: block;
+  }
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(38px, 6vw, 64px);
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  .section-sub { font-size: 18px; color: var(--muted); max-width: 560px; line-height: 1.7; margin-bottom: 56px; }
+
+  /* TOKENOMICS */
+  .tokenomics-bg { background: var(--dark); }
+  .tokenomics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .donut-wrap { position: relative; max-width: 380px; }
+  .donut-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .donut-center span:first-child { font-family: 'Fredoka One', cursive; font-size: 38px; color: var(--text); }
+  .donut-center span:last-child { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .token-list { display: flex; flex-direction: column; gap: 18px; }
+  .token-item { display: flex; align-items: center; gap: 16px; }
+  .token-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .token-info { flex: 1; }
+  .token-name { font-weight: 800; font-size: 16px; margin-bottom: 2px; }
+  .token-pct { font-family: 'Fredoka One', cursive; font-size: 28px; margin-left: auto; }
+  .token-desc { font-size: 13px; color: var(--muted); }
+
+  /* HOW TO BUY */
+  .how-bg { background: var(--dark2); }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; }
+  .step-card {
+    background: var(--dark);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 24px;
+    padding: 36px 28px;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .step-card:hover { transform: translateY(-6px); }
+  .step-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 72px;
+    line-height: 1;
+    color: rgba(255,225,68,0.12);
+    position: absolute;
+    top: 16px; right: 24px;
+  }
+  .step-icon {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+  }
+  .step-card h3 { font-family: 'Fredoka One', cursive; font-size: 22px; margin-bottom: 10px; }
+  .step-card p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* ROADMAP */
+  .roadmap-bg { background: var(--dark); }
+  .roadmap { display: flex; flex-direction: column; gap: 0; position: relative; }
+  .roadmap::before {
+    content: '';
+    position: absolute;
+    left: 28px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--yellow), var(--purple), var(--blue));
+    opacity: 0.3;
+  }
+  .phase {
+    display: flex; gap: 32px; align-items: flex-start;
+    padding: 0 0 48px 70px;
+    position: relative;
+  }
+  .phase-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    position: absolute;
+    left: 17px; top: 4px;
+    border: 3px solid var(--dark);
+    flex-shrink: 0;
+  }
+  .phase-dot.done { background: var(--green); box-shadow: 0 0 16px rgba(63,214,139,0.5); }
+  .phase-dot.active { background: var(--yellow); box-shadow: 0 0 16px rgba(255,225,68,0.5); animation: pulse 2s infinite; }
+  .phase-dot.soon { background: var(--dark3); border-color: rgba(255,255,255,0.2); }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 16px rgba(255,225,68,0.5); } 50% { box-shadow: 0 0 30px rgba(255,225,68,0.8); } }
+  .phase-content {
+    background: var(--dark2);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 18px;
+    padding: 28px 32px;
+    flex: 1;
+  }
+  .phase-label {
+    font-size: 11px; font-weight: 900; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .phase-label.done { color: var(--green); }
+  .phase-label.active { color: var(--yellow); }
+  .phase-label.soon { color: var(--muted); }
+  .phase h3 { font-family: 'Fredoka One', cursive; font-size: 24px; margin-bottom: 16px; }
+  .phase-items { display: flex; flex-wrap: wrap; gap: 10px; }
+  .phase-item {
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .phase-item.done-item { background: rgba(63,214,139,0.12); color: var(--green); }
+
+  /* CA BOX */
+  .ca-section { background: var(--dark2); padding: 40px; }
+  .ca-box {
+    max-width: 700px; margin: 0 auto;
+    text-align: center;
+    background: var(--dark3);
+    border: 1px solid rgba(255,225,68,0.25);
+    border-radius: 24px;
+    padding: 40px;
+  }
+  .ca-label { font-size: 12px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .ca-addr {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    color: var(--yellow);
+    background: rgba(255,225,68,0.08);
+    border: 1px solid rgba(255,225,68,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 0 0 20px;
+    word-break: break-all;
+    letter-spacing: 0.5px;
+  }
+  .copy-btn {
+    background: var(--yellow);
+    color: var(--dark);
+    border: none;
+    padding: 12px 28px;
+    border-radius: 100px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    cursor: none;
+    transition: transform 0.15s;
+  }
+  .copy-btn:hover { transform: scale(1.05); }
+
+  /* COMMUNITY */
+  .community-bg { background: var(--dark); }
+  .socials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  .social-card {
+    border-radius: 22px;
+    padding: 36px 28px;
+    text-align: center;
+    text-decoration: none;
+    transition: transform 0.2s;
+    cursor: none;
+    display: block;
+  }
+  .social-card:hover { transform: translateY(-8px) scale(1.02); }
+  .social-card.tw { background: linear-gradient(135deg, #1a1a2e, #16213e); border: 1px solid rgba(61,170,255,0.3); }
+  .social-card.tg { background: linear-gradient(135deg, #1a2a1a, #162316); border: 1px solid rgba(63,214,139,0.3); }
+  .social-card.ds { background: linear-gradient(135deg, #1e1a2e, #1a1535); border: 1px solid rgba(155,95,255,0.3); }
+  .social-card.de { background: linear-gradient(135deg, #2a1a1a, #231616); border: 1px solid rgba(255,122,47,0.3); }
+  .social-icon { font-size: 42px; margin-bottom: 16px; }
+  .social-card h3 { font-family: 'Fredoka One', cursive; font-size: 22px; margin-bottom: 6px; }
+  .social-card p { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark2);
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 40px;
+    text-align: center;
+  }
+  footer .footer-logo { font-family: 'Fredoka One', cursive; font-size: 32px; color: var(--yellow); margin-bottom: 12px; }
+  footer p { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .disclaimer { font-size: 11px; color: rgba(255,255,255,0.25); max-width: 600px; margin: 20px auto 0; line-height: 1.6; }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-links { display: none; }
+    .tokenomics-grid { grid-template-columns: 1fr; }
+    .donut-wrap { margin: 0 auto; }
+    .section-wrap { padding: 60px 20px; }
+    .phase { padding-left: 55px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🎨 $DOODLE</div>
+  <div class="nav-links">
+    <a href="#tokenomics">Tokenomics</a>
+    <a href="#how-to-buy">How to Buy</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#community">Community</a>
+  </div>
+  <button class="nav-cta">Buy $DOODLE 🚀</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="coin-wrap">
+    <svg class="coin-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="coinGrad" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#FFE144"/>
+          <stop offset="100%" stop-color="#FF7A2F"/>
+        </radialGradient>
+        <radialGradient id="coinShine" cx="35%" cy="30%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.35)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+        </radialGradient>
+      </defs>
+      <!-- coin shadow -->
+      <ellipse cx="100" cy="190" rx="65" ry="10" fill="rgba(0,0,0,0.35)"/>
+      <!-- coin body -->
+      <circle cx="100" cy="97" r="82" fill="url(#coinGrad)"/>
+      <!-- coin inner ring -->
+      <circle cx="100" cy="97" r="70" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="3"/>
+      <!-- shine -->
+      <circle cx="100" cy="97" r="82" fill="url(#coinShine)"/>
+      <!-- doodle face -->
+      <!-- eyes -->
+      <circle cx="80" cy="88" r="7" fill="#1A1025"/>
+      <circle cx="120" cy="88" r="7" fill="#1A1025"/>
+      <circle cx="83" cy="85" r="3" fill="white"/>
+      <circle cx="123" cy="85" r="3" fill="white"/>
+      <!-- smile -->
+      <path d="M 72 108 Q 100 130 128 108" fill="none" stroke="#1A1025" stroke-width="5" stroke-linecap="round"/>
+      <!-- blush -->
+      <ellipse cx="67" cy="110" rx="10" ry="6" fill="rgba(255,100,100,0.35)"/>
+      <ellipse cx="133" cy="110" rx="10" ry="6" fill="rgba(255,100,100,0.35)"/>
+      <!-- D letter -->
+      <!-- dollar star -->
+      <text x="100" y="65" text-anchor="middle" font-family="Fredoka One, cursive" font-size="16" fill="#1A1025" opacity="0.7">$DOODLE</text>
+    </svg>
+  </div>
+
+  <div class="hero-tag">✦ The Doodliest Coin on Solana ✦</div>
+  <h1>DOODLE<br>COIN</h1>
+  <h2>Draw your way to the moon 🌕</h2>
+  <p>The most chaotically fun memecoin the blockchain has ever seen. No roadmap, all vibes — wait, we do have a roadmap. It's got squiggles.</p>
+
+  <div class="hero-buttons">
+    <a href="#" class="btn-primary">🎯 Soon Launching on Pump.fun</a>
+    <a href="#tokenomics" class="btn-secondary">View Tokenomics →</a>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker-inner">
+    <span class="ticker-item">🎨 $DOODLE</span>
+    <span class="ticker-item">✦ TO THE MOON</span>
+    <span class="ticker-item">🖍️ DOODLE COIN</span>
+    <span class="ticker-item">💰 SUPPLY: 1B</span>
+    <span class="ticker-item">🚀 SOLANA</span>
+    <span class="ticker-item">🎨 $DOODLE</span>
+    <span class="ticker-item">✦ NO TAXES</span>
+    <span class="ticker-item">🌕 MOONBOUND</span>
+    <span class="ticker-item">🖌️ DOODLE OR DIE</span>
+    <span class="ticker-item">💎 DIAMOND HANDS</span>
+    <span class="ticker-item">🎨 $DOODLE</span>
+    <span class="ticker-item">✦ TO THE MOON</span>
+    <span class="ticker-item">🖍️ DOODLE COIN</span>
+    <span class="ticker-item">💰 SUPPLY: 1B</span>
+    <span class="ticker-item">🚀 SOLANA</span>
+    <span class="ticker-item">🎨 $DOODLE</span>
+    <span class="ticker-item">✦ NO TAXES</span>
+    <span class="ticker-item">🌕 MOONBOUND</span>
+    <span class="ticker-item">🖌️ DOODLE OR DIE</span>
+    <span class="ticker-item">💎 DIAMOND HANDS</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-grid">
+    <div class="stat-card y reveal">
+      <div class="stat-label">Total Supply</div>
+      <div class="stat-value">1B</div>
+      <div class="stat-sub">$DOODLE tokens</div>
+    </div>
+    <div class="stat-card p reveal">
+      <div class="stat-label">Network</div>
+      <div class="stat-value" style="font-size:32px;">Solana</div>
+      <div class="stat-sub">⚡ Lightning fast</div>
+    </div>
+    <div class="stat-card g reveal">
+      <div class="stat-label">Tax</div>
+      <div class="stat-value">0%</div>
+      <div class="stat-sub">Buy & sell tax</div>
+    </div>
+    <div class="stat-card b reveal">
+      <div class="stat-label">LP</div>
+      <div class="stat-value" style="font-size:30px;">Burned</div>
+      <div class="stat-sub">🔥 Locked forever</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOKENOMICS -->
+<section class="tokenomics-bg" id="tokenomics">
+  <div class="section-wrap">
+    <span class="section-tag">📊 Tokenomics</span>
+    <h2 class="section-title">Fair & Transparent<br>Distribution</h2>
+    <p class="section-sub">No VCs, no presale whales. Just pure, unadulterated doodle energy distributed for the people.</p>
+
+    <div class="tokenomics-grid">
+      <div class="donut-wrap reveal">
+        <svg viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg" width="100%">
+          <!-- donut chart segments -->
+          <!-- Total: 1B -->
+          <!-- Liquidity 40% = 144deg -->
+          <circle cx="190" cy="190" r="140" fill="none" stroke="#3DAAFF" stroke-width="52"
+            stroke-dasharray="351.68 527.52" stroke-dashoffset="0" transform="rotate(-90 190 190)"/>
+          <!-- Community 30% = 108deg -->
+          <circle cx="190" cy="190" r="140" fill="none" stroke="#FFE144" stroke-width="52"
+            stroke-dasharray="263.76 615.44" stroke-dashoffset="-351.68" transform="rotate(-90 190 190)"/>
+          <!-- Marketing 15% = 54deg -->
+          <circle cx="190" cy="190" r="140" fill="none" stroke="#FF4DA6" stroke-width="52"
+            stroke-dasharray="131.88 747.32" stroke-dashoffset="-615.44" transform="rotate(-90 190 190)"/>
+          <!-- Team 10% = 36deg -->
+          <circle cx="190" cy="190" r="140" fill="none" stroke="#9B5FFF" stroke-width="52"
+            stroke-dasharray="87.92 791.28" stroke-dashoffset="-747.32" transform="rotate(-90 190 190)"/>
+          <!-- Dev 5% = 18deg -->
+          <circle cx="190" cy="190" r="140" fill="none" stroke="#3FD68B" stroke-width="52"
+            stroke-dasharray="43.96 835.24" stroke-dashoffset="-835.24" transform="rotate(-90 190 190)"/>
+          <!-- inner circle -->
+          <circle cx="190" cy="190" r="110" fill="#1A1025"/>
+          <!-- center text -->
+          <text x="190" y="182" text-anchor="middle" font-family="Fredoka One, cursive" font-size="40" fill="#F5EFFF">1B</text>
+          <text x="190" y="208" text-anchor="middle" font-family="Nunito, sans-serif" font-size="14" fill="rgba(245,239,255,0.55)" font-weight="800" letter-spacing="2">TOTAL SUPPLY</text>
+        </svg>
+      </div>
+
+      <div class="token-list reveal">
+        <div class="token-item">
+          <div class="token-dot" style="background:#3DAAFF"></div>
+          <div class="token-info">
+            <div class="token-name">Liquidity Pool</div>
+            <div class="token-desc">Burned forever 🔥</div>
+          </div>
+          <div class="token-pct" style="color:#3DAAFF">40%</div>
+        </div>
+        <div class="token-item">
+          <div class="token-dot" style="background:#FFE144"></div>
+          <div class="token-info">
+            <div class="token-name">Community & Airdrop</div>
+            <div class="token-desc">For the holders 🫡</div>
+          </div>
+          <div class="token-pct" style="color:#FFE144">30%</div>
+        </div>
+        <div class="token-item">
+          <div class="token-dot" style="background:#FF4DA6"></div>
+          <div class="token-info">
+            <div class="token-name">Marketing</div>
+            <div class="token-desc">Moon mission budget 🚀</div>
+          </div>
+          <div class="token-pct" style="color:#FF4DA6">15%</div>
+        </div>
+        <div class="token-item">
+          <div class="token-dot" style="background:#9B5FFF"></div>
+          <div class="token-info">
+            <div class="token-name">Team (locked 12mo)</div>
+            <div class="token-desc">We ain't running 👀</div>
+          </div>
+          <div class="token-pct" style="color:#9B5FFF">10%</div>
+        </div>
+        <div class="token-item">
+          <div class="token-dot" style="background:#3FD68B"></div>
+          <div class="token-info">
+            <div class="token-name">Dev Fund</div>
+            <div class="token-desc">Building cool stuff 🛠️</div>
+          </div>
+          <div class="token-pct" style="color:#3FD68B">5%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTRACT ADDRESS -->
+<div class="ca-section">
+  <div class="ca-box reveal">
+    <div class="ca-label">Contract Address (Solana)</div>
+    <div class="ca-addr" id="ca">DooD1eC01nXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX</div>
+    <button class="copy-btn" onclick="copyCA()">📋 Copy Address</button>
+  </div>
+</div>
+
+<!-- HOW TO BUY -->
+<section class="how-bg" id="how-to-buy">
+  <div class="section-wrap">
+    <span class="section-tag">🛒 How to Buy</span>
+    <h2 class="section-title">Get Your Doodles<br>in 4 Easy Steps</h2>
+    <p class="section-sub">Even your grandma could do this. (Please don't actually let your grandma do this.)</p>
+
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-num">1</div>
+        <div class="step-icon" style="background:rgba(61,170,255,0.15)">👛</div>
+        <h3>Get a Wallet</h3>
+        <p>Download Phantom or Solflare wallet. Create your account and keep that seed phrase safe — tattoo it if you have to.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">2</div>
+        <div class="step-icon" style="background:rgba(255,225,68,0.15)">💸</div>
+        <h3>Buy Some SOL</h3>
+        <p>Grab Solana ($SOL) from any major exchange like Coinbase, Binance, or Kraken. Send it to your wallet — you'll need it to buy $DOODLE on Pump.fun once we launch!</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">3</div>
+        <div class="step-icon" style="background:rgba(255,77,166,0.15)">🔄</div>
+        <h3>Buy on Pump.fun — Coming Soon 🔜</h3>
+        <p>$DOODLE is launching on Pump.fun very soon! Head to pump.fun, connect your Phantom wallet, find $DOODLE and grab your bag before it pumps. Don't miss the launch! 🚀</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">4</div>
+        <div class="step-icon" style="background:rgba(63,214,139,0.15)">🌕</div>
+        <h3>HODL & Doodle</h3>
+        <p>You're now officially a Doodler. Sit back, post memes, and wait for the moon. Diamond hands activate. 💎</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="roadmap-bg" id="roadmap">
+  <div class="section-wrap">
+    <span class="section-tag">🗺️ Roadmap</span>
+    <h2 class="section-title">The Doodle<br>Master Plan</h2>
+    <p class="section-sub">Our roadmap is hand-drawn, slightly crooked, and 100% committed to getting there.</p>
+
+    <div class="roadmap">
+      <div class="phase reveal">
+        <div class="phase-dot done"></div>
+        <div class="phase-content">
+          <div class="phase-label done">✅ Phase 1 — Complete</div>
+          <h3>The Spark ✨</h3>
+          <div class="phase-items">
+            <span class="phase-item done-item">Token Launch</span>
+            <span class="phase-item done-item">Website Live</span>
+            <span class="phase-item done-item">Social Media</span>
+            <span class="phase-item done-item">1,000 Holders</span>
+            <span class="phase-item done-item">CoinGecko Listed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase reveal">
+        <div class="phase-dot active"></div>
+        <div class="phase-content">
+          <div class="phase-label active">🔥 Phase 2 — In Progress</div>
+          <h3>The Doodle Spreads 🖍️</h3>
+          <div class="phase-items">
+            <span class="phase-item">10,000 Holders</span>
+            <span class="phase-item">CEX Listings</span>
+            <span class="phase-item">Doodle NFT Drop</span>
+            <span class="phase-item">Influencer Push</span>
+            <span class="phase-item">Community Merch</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase reveal">
+        <div class="phase-dot soon"></div>
+        <div class="phase-content">
+          <div class="phase-label soon">🔮 Phase 3 — Coming Soon</div>
+          <h3>Going Viral 🌍</h3>
+          <div class="phase-items">
+            <span class="phase-item">50,000 Holders</span>
+            <span class="phase-item">Tier 1 Exchange</span>
+            <span class="phase-item">Doodle DAO</span>
+            <span class="phase-item">Meme Contests</span>
+            <span class="phase-item">Doodle Game</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase reveal">
+        <div class="phase-dot soon"></div>
+        <div class="phase-content">
+          <div class="phase-label soon">🌕 Phase 4 — The Moon</div>
+          <h3>We Made It 🚀</h3>
+          <div class="phase-items">
+            <span class="phase-item">100K+ Holders</span>
+            <span class="phase-item">Doodle Metaverse</span>
+            <span class="phase-item">Real-World Collab</span>
+            <span class="phase-item">$1B Market Cap</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="community-bg" id="community">
+  <div class="section-wrap">
+    <span class="section-tag">👥 Community</span>
+    <h2 class="section-title">Join the<br>Doodle Army 🎨</h2>
+    <p class="section-sub">Thousands of degenerate artists waiting for you. Come draw memes with us.</p>
+
+    <div class="socials-grid" style="max-width:500px;">
+      <a href="https://x.com/DoodleCoingk" target="_blank" class="social-card tw reveal">
+        <div class="social-icon">𝕏</div>
+        <h3 style="color:#3DAAFF">Twitter / X</h3>
+        <p>Daily memes & updates</p>
+      </a>
+      <a href="#" class="social-card tg reveal">
+        <div class="social-icon">✈️</div>
+        <h3 style="color:#3FD68B">Telegram</h3>
+        <p>24/7 community chat</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🎨 $DOODLE</div>
+  <p>Doodle Coin — The most doodliest token on Solana</p>
+  <p style="color:rgba(255,255,255,0.3); font-size:12px;">© 2025 Doodle Coin. All rights reserved.</p>
+  <p class="disclaimer">⚠️ Doodle Coin is a meme token created for entertainment purposes. This is not financial advice. Crypto investments carry significant risk. Only invest what you can afford to lose. DYOR.</p>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a, button, .social-card, .step-card, .stat-card').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Copy CA
+function copyCA() {
+  const ca = document.getElementById('ca').textContent;
+  navigator.clipboard.writeText(ca).catch(() => {});
+  const btn = document.querySelector('.copy-btn');
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => btn.textContent = '📋 Copy Address', 2000);
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
